@@ -1,0 +1,337 @@
+
+/* GLOBAL STYLES */
+
+:root {
+    --primary: #16834a;
+    --primary-dark: #106638;
+    --background: #f4f7f5;
+    --white: #ffffff;
+    --text: #26352c;
+    --muted: #6b7a70;
+    --border: #e0e8e2;
+    --danger: #dc3545;
+    --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+.container {
+    width: 92%;
+    max-width: 1200px;
+    margin: 35px auto;
+}
+
+/* NAVIGATION */
+
+.navbar {
+    background: var(--white);
+    box-shadow: var(--shadow);
+    border-bottom: 1px solid var(--border);
+}
+
+.nav-container {
+    max-width: 1200px;
+    width: 92%;
+    margin: auto;
+    min-height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand {
+    color: var(--primary);
+    font-size: 21px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+/* HEADINGS */
+
+h1 {
+    font-size: 28px;
+    margin-bottom: 22px;
+}
+
+h2 {
+    font-size: 21px;
+    margin: 28px 0 15px;
+}
+
+/* BUTTONS AND LINKS */
+
+a {
+    transition: 0.2s ease;
+}
+
+button,
+.btn {
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+button:hover,
+.btn:hover {
+    background: var(--primary-dark);
+}
+
+.delete-form {
+    display: inline-block;
+}
+
+.delete-form button {
+    background: var(--danger);
+}
+
+.delete-form button:hover {
+    background: #b52a37;
+}
+
+/* SEARCH AND FILTER */
+
+#plantSearch,
+#plantTypeFilter,
+input,
+select,
+textarea {
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--white);
+    font-size: 14px;
+    max-width: 100%;
+}
+
+#plantSearch {
+    width: 300px;
+}
+
+#plantSearch:focus,
+#plantTypeFilter:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+/* TABLES */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    margin-top: 20px;
+    box-shadow: var(--shadow);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+th {
+    background: #e9f4ed;
+    color: var(--primary-dark);
+    text-align: left;
+    font-weight: 600;
+}
+
+th,
+td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+tr:hover {
+    background: #f7fbf8;
+}
+
+td a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* FORMS */
+
+form p {
+    margin-bottom: 16px;
+}
+
+form label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+form input,
+form select,
+form textarea {
+    width: 100%;
+    max-width: 450px;
+}
+
+.errorlist {
+    color: var(--danger);
+    margin: 5px 0;
+    list-style: none;
+}
+
+/* MESSAGES */
+
+.message {
+    background: #e4f5e9;
+    color: #176b39;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    border-left: 4px solid var(--primary);
+}
+
+/* CUF LOW HIGHLIGHT */
+
+.low-cuf {
+    color: #dc3545;
+    background-color: #fff0f0;
+    font-weight: bold;
+    border-left: 4px solid #dc3545;
+}
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+    .nav-container {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px 0;
+    }
+
+    .nav-links {
+        gap: 20px;
+    }
+
+    .container {
+        width: 94%;
+        margin: 22px auto;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    #plantSearch,
+    #plantTypeFilter {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    th,
+    td {
+        padding: 11px;
+    }
+
+    button,
+    .btn {
+        margin-bottom: 5px;
+    }
+}
+
+
+/* PLANT LIST IMPROVEMENTS */
+
+.btn {
+    margin-bottom: 15px;
+}
+
+.action-link {
+    display: inline-block;
+    margin-right: 10px;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.action-link:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+td {
+    vertical-align: middle;
+}
+
+.delete-form button {
+    min-width: 85px;
+}
+
+/* FORM CARD */
+
+.form-card {
+    background: var(--white);
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.form-card h1 {
+    color: var(--primary-dark);
+    margin-bottom: 25px;
+}
+
+.form-card form button {
+    margin-top: 10px;
+}
+
+.form-card > a {
+    display: inline-block;
+    margin-top: 15px;
+    color: var(--primary);
+}
+
+/* MOBILE FORM */
+
+@media (max-width: 600px) {
+    .form-card {
+        padding: 18px;
+        margin: 15px auto;
+    }
+}

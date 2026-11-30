@@ -1,0 +1,74 @@
+{% extends 'plants/base.html' %} {% load static %} {% block content %}
+
+<h1>Plant List</h1>
+
+<a href="{% url 'plant_create' %}" class="btn"> + Add New Plant </a>
+<div>
+  <input
+    type="text"
+    id="plantSearch"
+    placeholder="Search by plant name or location..."
+  />
+
+  <select id="plantTypeFilter">
+    <option value="ALL">All Plants</option>
+    <option value="WIND">Wind</option>
+    <option value="SOLAR">Solar</option>
+  </select>
+</div>
+
+<table border="1">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>Location</th>
+      <th>Capacity</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for plant in plants %}
+    <tr
+      data-plant-row
+      data-name="{{ plant.name|lower }}"
+      data-location="{{ plant.location|lower }}"
+      data-type="{{ plant.plant_type }}"
+    >
+      <td>{{ plant.name }}</td>
+      <td>{{ plant.plant_type }}</td>
+      <td>{{ plant.location }}</td>
+      <td>{{ plant.capacity_mw }}</td>
+
+      <td>
+        <a href="{% url 'plant_detail' pk=plant.pk %}" class="action-link">
+          View Details
+        </a>
+        <a href="{% url 'plant_update' pk=plant.name %}" class="action-link">
+          Edit
+        </a>
+        <form
+          method="POST"
+          action="{% url 'plant_delete' pk=plant.name %}"
+          class="delete-form"
+        >
+          {% csrf_token %}
+          <button type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+
+    {% empty %}
+    <tr>
+      <td colspan="5">No plants found</td>
+    </tr>
+    {% endfor %}
+    <tr id="no-results" style="display: none">
+      <td colspan="5">No matching plants found.</td>
+    </tr>
+  </tbody>
+</table>
+<script src="{% static 'app/js/plant_list.js' %}"></script>
+<script src="{% static 'app/js/plant_list.js' %}"></script>
+{% endblock %}

@@ -1,74 +1,270 @@
-{% extends 'plants/base.html' %} {% load static %} {% block content %}
 
-<h1>Plant List</h1>
+{% extends 'plants/base.html' %}
+{% load static %}
 
-<a href="{% url 'plant_create' %}" class="btn"> + Add New Plant </a>
-<div>
-  <input
-    type="text"
-    id="plantSearch"
-    placeholder="Search by plant name or location..."
-  />
+{% block content %}
 
-  <select id="plantTypeFilter">
-    <option value="ALL">All Plants</option>
-    <option value="WIND">Wind</option>
-    <option value="SOLAR">Solar</option>
-  </select>
-</div>
+<!-- DASHBOARD HEADER -->
+<section class="dashboard-heading">
+    <div>
+        <span class="section-eyebrow">OVERVIEW</span>
+        <h1>Energy Dashboard</h1>
+        <p>Monitor your renewable energy plants and performance.</p>
+    </div>
 
-<table border="1">
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Type</th>
-      <th>Location</th>
-      <th>Capacity</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
+    <a href="{% url 'plant_create' %}" class="btn dashboard-add-btn">
+        + Add New Plant
+    </a>
+</section>
 
-  <tbody>
-    {% for plant in plants %}
-    <tr
-      data-plant-row
-      data-name="{{ plant.name|lower }}"
-      data-location="{{ plant.location|lower }}"
-      data-type="{{ plant.plant_type }}"
-    >
-      <td>{{ plant.name }}</td>
-      <td>{{ plant.plant_type }}</td>
-      <td>{{ plant.location }}</td>
-      <td>{{ plant.capacity_mw }}</td>
 
-      <td>
-        <a href="{% url 'plant_detail' pk=plant.pk %}" class="action-link">
-          View Details
+<!-- KPI CARDS -->
+<section class="kpi-grid">
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-icon green-icon">▦</span>
+            <span class="kpi-label">TOTAL PLANTS</span>
+        </div>
+        <h2>{{ total_plants }}</h2>
+        <p>Registered power plants</p>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-icon amber-icon">⚡</span>
+            <span class="kpi-label">INSTALLED CAPACITY</span>
+        </div>
+        <h2>{{ total_capacity }} <small>MW</small></h2>
+        <p>Total installed capacity</p>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-icon blue-icon">↗</span>
+            <span class="kpi-label">TOTAL GENERATION</span>
+        </div>
+        <h2>{{ total_generation }} <small>MWh</small></h2>
+        <p>Recorded energy generation</p>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span class="kpi-icon purple-icon">◉</span>
+            <span class="kpi-label">AVERAGE CUF</span>
+        </div>
+        <h2>{{ average_cuf|floatformat:2 }}<small>%</small></h2>
+        <p>Capacity utilization factor</p>
+    </div>
+
+</section>
+
+
+<!-- PLANT TYPE SUMMARY -->
+<section class="overview-grid">
+
+    <div class="overview-card">
+        <div class="section-card-heading">
+            <div>
+                <h2>Plant Distribution</h2>
+                <p>Overview by renewable energy type</p>
+            </div>
+            <span class="overview-icon">◈</span>
+        </div>
+
+        <div class="type-summary">
+
+            <div class="type-summary-item">
+                <div class="type-name">
+                    <span class="type-dot solar-dot"></span>
+                    Solar Plants
+                </div>
+                <strong>{{ solar_count }}</strong>
+            </div>
+
+            <div class="type-summary-item">
+                <div class="type-name">
+                    <span class="type-dot wind-dot"></span>
+                    Wind Plants
+                </div>
+                <strong>{{ wind_count }}</strong>
+            </div>
+
+        </div>
+
+        <div class="distribution-footer">
+            <span>{{ total_plants }} registered plants</span>
+            <span>Solar & Wind</span>
+        </div>
+    </div>
+
+
+    <div class="overview-card energy-note-card">
+        <div class="energy-note-icon">🌱</div>
+        <h2>Clean Energy Overview</h2>
+        <p>
+            Track your renewable energy infrastructure,
+            monitor plant generation and review performance
+            from one central dashboard.
+        </p>
+        <a href="{% url 'reports' %}" class="text-link">
+            View detailed reports →
         </a>
-        <a href="{% url 'plant_update' pk=plant.name %}" class="action-link">
-          Edit
-        </a>
-        <form
-          method="POST"
-          action="{% url 'plant_delete' pk=plant.name %}"
-          class="delete-form"
-        >
-          {% csrf_token %}
-          <button type="submit">Delete</button>
-        </form>
-      </td>
-    </tr>
+    </div>
 
-    {% empty %}
-    <tr>
-      <td colspan="5">No plants found</td>
-    </tr>
-    {% endfor %}
-    <tr id="no-results" style="display: none">
-      <td colspan="5">No matching plants found.</td>
-    </tr>
-  </tbody>
-</table>
+</section>
+
+
+<!-- PLANT MANAGEMENT -->
+<section class="plant-management">
+
+    <div class="management-heading">
+        <div>
+            <span class="section-eyebrow">INFRASTRUCTURE</span>
+            <h2>Plant Performance</h2>
+            <p>Manage and monitor all registered plants.</p>
+        </div>
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+    <div class="plant-toolbar">
+
+        <div class="search-box">
+            <span>⌕</span>
+            <input
+                type="text"
+                id="plantSearch"
+                placeholder="Search plant name or location..."
+            />
+        </div>
+
+        <select id="plantTypeFilter">
+            <option value="ALL">All Plant Types</option>
+            <option value="WIND">Wind</option>
+            <option value="SOLAR">Solar</option>
+        </select>
+
+    </div>
+
+
+    <!-- PLANT TABLE -->
+    <div class="table-wrapper">
+        <table class="plant-table">
+
+            <thead>
+                <tr>
+                    <th>PLANT NAME</th>
+                    <th>TYPE</th>
+                    <th>LOCATION</th>
+                    <th>CAPACITY</th>
+                    <th>GENERATION</th>
+                    <th>READINGS</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for plant in plants %}
+
+                <tr
+                    data-plant-row
+                    data-name="{{ plant.name|lower }}"
+                    data-location="{{ plant.location|lower }}"
+                    data-type="{{ plant.plant_type }}"
+                >
+
+                    <td>
+                        <div class="plant-name-cell">
+                            <span class="plant-avatar">
+                                {% if plant.plant_type == 'SOLAR' %}
+                                    ☀
+                                {% else %}
+                                    ≋
+                                {% endif %}
+                            </span>
+
+                            <strong>{{ plant.name }}</strong>
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if plant.plant_type == 'SOLAR' %}
+                            <span class="plant-badge solar-badge">Solar</span>
+                        {% else %}
+                            <span class="plant-badge wind-badge">Wind</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ plant.location }}</td>
+
+                    <td>
+                        <strong>{{ plant.capacity_mw }} MW</strong>
+                    </td>
+
+                    <td>
+                        <strong>{{ plant.total_generation|default_if_none:0 }} MWh</strong>
+                    </td>
+
+                    <td>{{ plant.reading_count }}</td>
+
+                    <td>
+                        <div class="table-actions">
+
+                            <a
+                                href="{% url 'plant_detail' pk=plant.pk %}"
+                                class="view-action"
+                            >
+                                View
+                            </a>
+
+                            <a
+                                href="{% url 'plant_update' pk=plant.name %}"
+                                class="edit-action"
+                            >
+                                Edit
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{% url 'plant_delete' pk=plant.name %}"
+                                class="delete-form"
+                            >
+                                {% csrf_token %}
+                                <button type="submit" class="delete-action">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        No plants registered yet. Add your first plant!
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                <tr id="no-results" style="display: none;">
+                    <td colspan="7" class="empty-state">
+                        No matching plants found.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+    </div>
+
+</section>
+
 <script src="{% static 'app/js/plant_list.js' %}"></script>
-<script src="{% static 'app/js/plant_list.js' %}"></script>
+
 {% endblock %}

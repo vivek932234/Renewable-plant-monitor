@@ -1,83 +1,220 @@
-{% extends 'plants/base.html' %} {% block content %}
 
-<h1>Plant Reports</h1>
+{% extends 'plants/base.html' %}
 
-<h2>Report A: Plant Generation Report</h2>
+{% block content %}
 
-<table border="1">
-  <tr>
-    <th>Plant Name</th>
-    <th>Reading Count</th>
-    <th>Total Generation (MWh)</th>
-  </tr>
+<!-- REPORTS HEADER -->
+<section class="dashboard-heading">
+    <div>
+        <span class="section-eyebrow">DATA & INSIGHTS</span>
+        <h1>Reports & Analytics</h1>
+        <p>Analyze renewable plant generation, capacity and performance.</p>
+    </div>
 
-  {% for row in report_a %}
-  <tr>
-    <td>{{ row.0 }}</td>
-    <td>{{ row.1 }}</td>
-    <td>{{ row.2 }}</td>
-  </tr>
-  {% endfor %}
-</table>
-<p>Plant-wise reading count and total generation.</p>
+    <span class="report-live-badge">
+        <span></span> Live Database Reports
+    </span>
+</section>
 
-<h2>Report B: Plant Type Summary</h2>
 
-<table border="1">
-  <tr>
-    <th>Plant Type</th>
-    <th>Plant Count</th>
-    <th>Total Capacity (MW)</th>
-    <th>Total Generation (MWh)</th>
-  </tr>
+<!-- REPORT A -->
+<section class="report-card">
 
-  {% for row in report_b %}
-  <tr>
-    <td>{{ row.0 }}</td>
-    <td>{{ row.1 }}</td>
-    <td>{{ row.2 }}</td>
-    <td>{{ row.3 }}</td>
-  </tr>
-  {% endfor %}
-</table>
-<p>Plant count, total capacity and generation by plant type.</p>
+    <div class="report-card-header">
+        <div class="report-title-group">
+            <span class="report-icon report-green-icon">▤</span>
+            <div>
+                <span class="section-eyebrow">REPORT 01</span>
+                <h2>Plant Generation Report</h2>
+                <p>Plant-wise reading count and total energy generation.</p>
+            </div>
+        </div>
 
-<h2>Report C: Low Generation Report</h2>
+        <span class="report-tag">Generation</span>
+    </div>
 
-<form method="GET">
-  <label>Generation Limit (MWh):</label>
+    <div class="table-wrapper">
+        <table class="plant-table report-table">
+            <thead>
+                <tr>
+                    <th>PLANT NAME</th>
+                    <th>READING COUNT</th>
+                    <th>TOTAL GENERATION</th>
+                </tr>
+            </thead>
 
-  <input
-    type="number"
-    name="limit"
-    value="{{ limit_value }}"
-    min="0"
-    required
-  />
+            <tbody>
+                {% for row in report_a %}
+                <tr>
+                    <td><strong>{{ row.0 }}</strong></td>
+                    <td><span class="report-number">{{ row.1 }}</span></td>
+                    <td><strong class="report-green-value">{{ row.2 }} MWh</strong></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        No plant generation data available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
-  <button type="submit">Generate Report</button>
-</form>
+</section>
 
-<table border="1">
-  <tr>
-    <th>Plant Name</th>
-    <th>Date</th>
-    <th>Generation (MWh)</th>
-  </tr>
 
-  {% for row in report_c %}
-  <tr>
-    <td>{{ row.0 }}</td>
-    <td>{{ row.1 }}</td>
-    <td>{{ row.2 }}</td>
-  </tr>
-  {% empty %}
-  <tr>
-    <td colspan="3">No low generation readings found.</td>
-  </tr>
-  {% endfor %}
-</table>
+<!-- REPORT B -->
+<section class="report-card">
 
-<p>Readings below the specified generation limit.</p>
+    <div class="report-card-header">
+        <div class="report-title-group">
+            <span class="report-icon report-blue-icon">◈</span>
+            <div>
+                <span class="section-eyebrow">REPORT 02</span>
+                <h2>Plant Type Summary</h2>
+                <p>Compare capacity and generation across renewable energy types.</p>
+            </div>
+        </div>
+
+        <span class="report-tag">Comparison</span>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="plant-table report-table">
+            <thead>
+                <tr>
+                    <th>PLANT TYPE</th>
+                    <th>PLANT COUNT</th>
+                    <th>TOTAL CAPACITY</th>
+                    <th>TOTAL GENERATION</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in report_b %}
+                <tr>
+                    <td>
+                        {% if row.0 == 'SOLAR' %}
+                            <span class="plant-badge solar-badge">☀ Solar</span>
+                        {% else %}
+                            <span class="plant-badge wind-badge">≋ Wind</span>
+                        {% endif %}
+                    </td>
+
+                    <td><span class="report-number">{{ row.1 }}</span></td>
+
+                    <td><strong>{{ row.2 }} MW</strong></td>
+
+                    <td><strong class="report-green-value">{{ row.3 }} MWh</strong></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        No plant type data available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+
+<!-- REPORT C -->
+<section class="report-card low-generation-card">
+
+    <div class="report-card-header">
+        <div class="report-title-group">
+            <span class="report-icon report-red-icon">!</span>
+            <div>
+                <span class="section-eyebrow">REPORT 03</span>
+                <h2>Low Generation Monitoring</h2>
+                <p>Identify readings below your selected generation threshold.</p>
+            </div>
+        </div>
+
+        <span class="report-tag alert-tag">Threshold Analysis</span>
+    </div>
+
+
+    <!-- GENERATION FILTER -->
+    <form method="GET" class="report-filter-form">
+
+        <div class="report-filter-input">
+            <label for="generationLimit">Generation Limit (MWh)</label>
+
+            <input
+                type="number"
+                id="generationLimit"
+                name="limit"
+                value="{{ limit_value }}"
+                min="0"
+                required
+            />
+        </div>
+
+        <button type="submit" class="report-filter-button">
+            Generate Report →
+        </button>
+
+    </form>
+
+
+    <!-- LOW GENERATION TABLE -->
+    <div class="table-wrapper">
+
+        <table class="plant-table report-table">
+
+            <thead>
+                <tr>
+                    <th>PLANT NAME</th>
+                    <th>DATE</th>
+                    <th>GENERATION</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for row in report_c %}
+
+                <tr>
+                    <td><strong>{{ row.0 }}</strong></td>
+
+                    <td>{{ row.1|date:"d M Y" }}</td>
+
+                    <td>
+                        <strong class="low-generation-value">
+                            {{ row.2 }} MWh
+                        </strong>
+                    </td>
+
+                    <td>
+                        <span class="low-generation-status">
+                            Low Generation
+                        </span>
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        <div class="empty-report-icon">✓</div>
+                        No low-generation readings found for this threshold.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
 
 {% endblock %}

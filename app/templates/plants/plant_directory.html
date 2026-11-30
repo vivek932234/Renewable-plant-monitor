@@ -1,0 +1,198 @@
+
+{% extends 'plants/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="dashboard-heading">
+    <div>
+        <span class="section-eyebrow">INFRASTRUCTURE MANAGEMENT</span>
+        <h1>Power Plants</h1>
+        <p>Manage, monitor and explore your renewable energy assets.</p>
+    </div>
+
+    <a href="{% url 'plant_create' %}" class="btn dashboard-add-btn">
+        + Register Plant
+    </a>
+</section>
+
+<!-- SUMMARY CARDS -->
+<section class="directory-stats">
+
+    <div class="directory-stat">
+        <span class="directory-stat-icon">▦</span>
+        <div>
+            <small>TOTAL PLANTS</small>
+            <h2>{{ plants|length }}</h2>
+        </div>
+    </div>
+
+    <div class="directory-stat">
+        <span class="directory-stat-icon solar-stat-icon">☀</span>
+        <div>
+            <small>SOLAR PLANTS</small>
+            <h2>{{ solar_count }}</h2>
+        </div>
+    </div>
+
+    <div class="directory-stat">
+        <span class="directory-stat-icon wind-stat-icon">≋</span>
+        <div>
+            <small>WIND PLANTS</small>
+            <h2>{{ wind_count }}</h2>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- PLANT DIRECTORY -->
+<section class="plant-management directory-management">
+
+    <div class="directory-title">
+        <div>
+            <h2>Registered Assets</h2>
+            <p>Your complete renewable plant directory</p>
+        </div>
+
+        <span class="asset-count">{{ plants|length }} Assets</span>
+    </div>
+
+    <div class="plant-toolbar">
+
+        <div class="search-box">
+            <span>⌕</span>
+            <input type="text" id="plantSearch"
+                   placeholder="Search by plant name or location...">
+        </div>
+
+        <select id="plantTypeFilter">
+            <option value="ALL">All Plant Types</option>
+            <option value="WIND">Wind Plants</option>
+            <option value="SOLAR">Solar Plants</option>
+        </select>
+
+    </div>
+
+
+    <div class="table-wrapper">
+
+        <table class="plant-table directory-table">
+
+            <thead>
+                <tr>
+                    <th>PLANT DETAILS</th>
+                    <th>TYPE</th>
+                    <th>LOCATION</th>
+                    <th>CAPACITY</th>
+                    <th>GENERATION</th>
+                    <th>READINGS</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for plant in plants %}
+
+                <tr data-plant-row
+                    data-name="{{ plant.name|lower }}"
+                    data-location="{{ plant.location|lower }}"
+                    data-type="{{ plant.plant_type }}">
+
+                    <td>
+                        <div class="plant-identity">
+                            <span class="plant-identity-icon
+                                {% if plant.plant_type == 'SOLAR' %}
+                                    solar-identity
+                                {% else %}
+                                    wind-identity
+                                {% endif %}">
+                                {% if plant.plant_type == 'SOLAR' %}
+                                    ☀
+                                {% else %}
+                                    ≋
+                                {% endif %}
+                            </span>
+
+                            <div>
+                                <strong>{{ plant.name }}</strong>
+                                <small>Renewable Energy Asset</small>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>
+                        {% if plant.plant_type == 'SOLAR' %}
+                            <span class="plant-badge solar-badge">☀ Solar</span>
+                        {% else %}
+                            <span class="plant-badge wind-badge">≋ Wind</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="location-cell">⌖ {{ plant.location }}</span>
+                    </td>
+
+                    <td><strong>{{ plant.capacity_mw }} MW</strong></td>
+
+                    <td><strong>{{ plant.total_generation|default_if_none:0 }} MWh</strong></td>
+
+                    <td>
+                        <span class="reading-count">{{ plant.reading_count }}</span>
+                    </td>
+
+                    <td>
+                        <div class="table-actions">
+
+                            <a href="{% url 'plant_detail' pk=plant.pk %}"
+                               class="directory-view">
+                                View
+                            </a>
+
+                            <a href="{% url 'plant_update' pk=plant.name %}"
+                               class="directory-edit">
+                                Edit
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'plant_delete' pk=plant.name %}"
+                                  class="delete-form">
+                                {% csrf_token %}
+                                <button type="submit" class="directory-delete">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        No plants registered yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                <tr id="no-results" style="display:none;">
+                    <td colspan="7" class="empty-state">
+                        No matching plants found.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<script src="{% static 'app/js/plant_list.js' %}"></script>
+
+{% endblock %}

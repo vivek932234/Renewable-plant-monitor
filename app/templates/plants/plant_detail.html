@@ -1,60 +1,219 @@
 {% extends 'plants/base.html' %} {% block content %}
 
-<h1>{{ plant.name }}</h1>
+<!-- PLANT PROFILE HEADER -->
+<section class="plant-profile-header">
+  <div class="profile-heading">
+    <a href="{% url 'plant_directory' %}" class="back-link">
+      ← Back to Plants
+    </a>
 
-<h3>Plant Information</h3>
+    <div class="profile-identity">
+      <div
+        class="profile-plant-icon {% if plant.plant_type == 'SOLAR' %} solar-profile-icon {% else %} wind-profile-icon {% endif %}"
+      >
+        {% if plant.plant_type == 'SOLAR' %} ☀ {% else %} ≋ {% endif %}
+      </div>
 
-<p>Type: {{ plant.get_plant_type_display }}</p>
-<p>Location: {{ plant.location }}</p>
-<p>Capacity: {{ plant.capacity_mw }} MW</p>
+      <div>
+        <span class="section-eyebrow">PLANT PERFORMANCE PROFILE</span>
+        <h1>{{ plant.name }}</h1>
 
-<hr />
+        <div class="profile-meta">
+          <span
+            class="plant-badge {% if plant.plant_type == 'SOLAR' %} solar-badge {% else %} wind-badge {% endif %}"
+          >
+            {{ plant.get_plant_type_display }} Plant
+          </span>
 
-<h3>Generation Summary</h3>
+          <span class="profile-location">⌖ {{ plant.location }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<p>Total Generation: {{ total_generation }} MWh</p>
-<p>Average CUF: {{ average_cuf|floatformat:2 }}%</p>
+  <div class="profile-capacity">
+    <small>INSTALLED CAPACITY</small>
+    <h2>{{ plant.capacity_mw }} <span>MW</span></h2>
+  </div>
+</section>
 
-<hr />
+<!-- PERFORMANCE CARDS -->
+<section class="detail-stats-grid">
+  <div class="detail-stat-card">
+    <div class="detail-stat-icon generation-icon">⚡</div>
+    <div>
+      <small>TOTAL GENERATION</small>
+      <h2>{{ total_generation }} <span>MWh</span></h2>
+      <p>Recorded energy output</p>
+    </div>
+  </div>
 
-<h3>Daily Readings</h3>
+  <div class="detail-stat-card">
+    <div class="detail-stat-icon cuf-icon">◉</div>
+    <div>
+      <small>AVERAGE CUF</small>
+      <h2>{{ average_cuf|floatformat:2 }}<span>%</span></h2>
+      <p>Capacity utilization factor</p>
+    </div>
+  </div>
 
-<table border="1">
-  <thead>
-    <tr>
-      <th>Date</th>
-      <th>Generation (MWh)</th>
-      <th>CUF (%)</th>
-    </tr>
-  </thead>
+  <div class="detail-stat-card">
+    <div class="detail-stat-icon reading-icon">▤</div>
+    <div>
+      <small>TOTAL READINGS</small>
+      <h2>{{ readings.count }}</h2>
+      <p>Recorded daily entries</p>
+    </div>
+  </div>
+</section>
 
-  <tbody>
-    {% for reading in readings %}
-    <tr>
-      <td>{{ reading.date }}</td>
-      <td>{{ reading.generation_mwh }}</td>
-      <td class="{% if reading.cuf < 20 %}low-cuf{% endif %}">
-        {{ reading.cuf|floatformat:2 }}%
-      </td>
-    </tr>
-    {% empty %}
-    <tr>
-      <td colspan="3">No readings available</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<!-- PERFORMANCE OVERVIEW -->
+<section class="detail-performance-card">
+  <div class="detail-section-heading">
+    <div>
+      <span class="section-eyebrow">EFFICIENCY</span>
+      <h2>Plant Performance Overview</h2>
+      <p>Average capacity utilization across recorded readings.</p>
+    </div>
+  </div>
 
-<hr />
+  <div class="cuf-performance">
+    <div class="cuf-main-value">
+      <h2>{{ average_cuf|floatformat:2 }}<span>%</span></h2>
+      <p>Average Capacity Utilization Factor</p>
+    </div>
 
-<h3>Add New Reading</h3>
+    <div class="cuf-progress-area">
+      <div class="cuf-progress-label">
+        <span>Average CUF</span>
+        <strong>{{ average_cuf|floatformat:2 }}%</strong>
+      </div>
 
-<form method="POST">
-  {% csrf_token %} {{ form.as_p }}
+      <div class="cuf-progress-track">
+    <div class="cuf-progress-fill"
+         style="--cuf-width: {{ average_cuf|default:0|floatformat:2 }}%;">
+    </div>
+</div>
 
-  <button type="submit">Add Reading</button>
-</form>
+      <small>CUF is calculated from the recorded daily readings.</small>
+    </div>
+  </div>
+</section>
 
-<a href="{% url 'plant_list' %}">Back to Plants</a>
+<!-- GENERATION HISTORY -->
+<section class="detail-history-card">
+  <div class="detail-section-heading history-heading">
+    <div>
+      <span class="section-eyebrow">PLANT DATA</span>
+      <h2>Daily Generation History</h2>
+      <p>Review generation and CUF for each recorded day.</p>
+    </div>
+
+    <span class="asset-count">{{ readings.count }} Readings</span>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="plant-table detail-table">
+      <thead>
+        <tr>
+          <th>DATE</th>
+          <th>GENERATION</th>
+          <th>CAPACITY</th>
+          <th>CUF</th>
+          <th>PERFORMANCE</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for reading in readings %}
+
+        <tr>
+          <td><strong>{{ reading.date|date:"d M Y" }}</strong></td>
+
+          <td>{{ reading.generation_mwh }} MWh</td>
+
+          <td>{{ plant.capacity_mw }} MW</td>
+
+          <td class="{% if reading.cuf < 20 %}low-cuf{% endif %}">
+            <strong>{{ reading.cuf|floatformat:2 }}%</strong>
+          </td>
+
+          <td>
+            {% if reading.cuf < 20 %}
+            <span class="performance-badge low-performance">
+              Low Performance
+            </span>
+            {% else %}
+            <span class="performance-badge normal-performance"> Recorded </span>
+            {% endif %}
+          </td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+          <td colspan="5" class="empty-state">
+            No generation readings available for this plant.
+          </td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ADD READING FORM -->
+<section class="add-reading-card">
+  <div class="detail-section-heading">
+    <div>
+      <span class="section-eyebrow">DATA ENTRY</span>
+      <h2>Add Generation Reading</h2>
+      <p>Record a new daily generation entry for this plant.</p>
+    </div>
+
+    <button
+      type="button"
+      class="reading-form-icon"
+      id="toggleReadingForm"
+      aria-label="Toggle reading form"
+      aria-expanded="true"
+    >
+      −
+    </button>
+  </div>
+
+  <form method="POST" class="reading-form" id="readingForm">
+    {% csrf_token %} {{ form.as_p }}
+
+    <div class="reading-form-actions">
+      <button type="submit" class="btn">Save Reading</button>
+    </div>
+  </form>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const toggleButton = document.getElementById('toggleReadingForm');
+    const readingForm = document.getElementById('readingForm');
+
+    toggleButton.addEventListener('click', function () {
+
+        const isHidden = readingForm.style.display === 'none';
+
+        readingForm.style.display = isHidden ? 'block' : 'none';
+
+        toggleButton.textContent = isHidden ? '−' : '+';
+
+        toggleButton.setAttribute(
+            'aria-expanded',
+            isHidden ? 'true' : 'false'
+        );
+
+    });
+
+});
+</script>
 
 {% endblock %}

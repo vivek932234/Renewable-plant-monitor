@@ -5,13 +5,70 @@ from app.forms import PlantForm,ReadingForm
 from django.db import connection
 
 
+
+from django.db.models import Sum, Count
+
 def plant_list(request):
-    plants = Plant.objects.all()
+    plants = Plant.objects.annotate(
+        total_generation=Sum('readings__generation_mwh'),
+        reading_count=Count('readings')
+    ).order_by('name')
 
-    return render(request, 'plants/plant_list.html', {
-        'plants': plants
+    # Total number of plants
+    total_plants = Plant.objects.count()
+
+    # Total installed capacity
+    total_capacity = Plant.objects.aggregate(
+        total=Sum('capacity_mw')
+    )['total'] or 0
+
+    # Total energy generation
+    total_generation = Reading.objects.aggregate(
+        total=Sum('generation_mwh')
+    )['total'] or 0
+
+    # Average CUF across all readings
+    readings = Reading.objects.select_related('plant')
+
+    average_cuf = (
+        sum(reading.cuf for reading in readings) / readings.count()
+        if readings.exists() else 0
+    )
+
+    # Plant type counts
+    wind_count = Plant.objects.filter(
+        plant_type='WIND'
+    ).count()
+
+    solar_count = Plant.objects.filter(
+        plant_type='SOLAR'
+    ).count()
+
+    context = {
+        'plants': plants,
+        'total_plants': total_plants,
+        'total_capacity': total_capacity,
+        'total_generation': total_generation,
+        'average_cuf': average_cuf,
+        'wind_count': wind_count,
+        'solar_count': solar_count,
+    }
+
+    return render(request, 'plants/plant_list.html', context)
+
+def plant_directory(request):
+    plants = Plant.objects.annotate(
+        total_generation=Sum('readings__generation_mwh'),
+        reading_count=Count('readings')
+    ).order_by('name')
+    solar_count = Plant.objects.filter(plant_type='SOLAR').count()
+    wind_count = Plant.objects.filter(plant_type='WIND').count()
+
+    return render(request, 'plants/plant_directory.html', {
+        'plants': plants,
+        'solar_count': solar_count,
+    'wind_count': wind_count,
     })
-
 
 def plant_create(request):
 

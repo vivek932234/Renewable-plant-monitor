@@ -1,15 +1,80 @@
-{% extends 'plants/base.html' %} {% block content %}
 
-<div class="form-card">
-  <h1>{{ title }}</h1>
+{% extends 'plants/base.html' %}
 
-  <form method="POST">
-    {% csrf_token %} {{ form.as_p }}
+{% block content %}
 
-    <button type="submit">Save Plant</button>
-  </form>
+<section class="dashboard-heading">
+    <div>
+        <span class="section-eyebrow">PLANT MANAGEMENT</span>
+        <h1>{{ title }}</h1>
+        <p>Enter the renewable energy plant information below.</p>
+    </div>
+</section>
 
-  <a href="{% url 'plant_list' %}">Back</a>
+<div class="plant-form-layout">
+
+    <div class="plant-form-card">
+
+        <div class="plant-form-heading">
+            <div class="plant-form-icon">⚡</div>
+            <div>
+                <h2>Plant Information</h2>
+                <p>Complete all required plant details.</p>
+            </div>
+        </div>
+
+        <form method="POST" class="premium-plant-form">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="plant-form-actions">
+
+                <button type="submit" class="save-plant-btn">
+                    ✓ Save Plant
+                </button>
+
+                <a href="{% url 'plant_directory' %}" class="cancel-plant-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <aside class="plant-form-info">
+
+        <div class="form-info-icon">🌱</div>
+
+        <h3>Renewable Energy Assets</h3>
+
+        <p>
+            Register your solar and wind power plants to monitor
+            installed capacity, daily generation and energy performance.
+        </p>
+
+        <div class="form-info-divider"></div>
+
+        <div class="form-info-point">
+            <span>✓</span>
+            Unique plant identification
+        </div>
+
+        <div class="form-info-point">
+            <span>✓</span>
+            Accurate capacity information
+        </div>
+
+        <div class="form-info-point">
+            <span>✓</span>
+            Generation performance tracking
+        </div>
+
+    </aside>
+
 </div>
 
 {% endblock %}

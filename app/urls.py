@@ -8,4 +8,5 @@ urlpatterns = [
 path('delete/<str:pk>/', views.plant_delete, name='plant_delete'),
 path('detail/<str:pk>/',views.plant_detail,name='plant_detail'),
 path('reports/', views.reports, name='reports'),
+path('all/', views.plant_directory, name='plant_directory'),
 ]

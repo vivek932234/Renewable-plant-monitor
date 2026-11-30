@@ -6,39 +6,97 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Renewable Plant Monitor</title>
-
     <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
 </head>
 
 <body>
 
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="{% url 'plant_list' %}" class="brand">
-                Renewable Plant Monitor
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="{% url 'plant_list' %}" class="sidebar-brand">
+            <span class="brand-icon">♻</span>
+            <span>
+                <strong>Renewable</strong>
+                <small>PLANT MONITOR</small>
+            </span>
+        </a>
+
+        <div class="sidebar-section-label">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{% url 'plant_list' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'plant_list' %}active{% endif %}">
+                <span class="nav-icon">▦</span>
+                <span>Dashboard</span>
             </a>
 
-            <div class="nav-links">
-                <a href="{% url 'plant_list' %}">Plants</a>
-                <a href="{% url 'reports' %}">Reports</a>
+           <a href="{% url 'plant_directory' %}"
+   class="sidebar-link {% if request.resolver_match.url_name == 'plant_directory' %}active{% endif %}">
+    <span class="nav-icon">⚡</span>
+    <span>Plants</span>
+</a>
+
+            <a href="{% url 'reports' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+                <span class="nav-icon">▤</span>
+                <span>Reports & Analytics</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-icon">🌱</div>
+            <div>
+                <strong>Powering a greener future</strong>
+                <small>Renewable Energy Management</small>
             </div>
         </div>
-    </nav>
 
-    <main class="container">
+    </aside>
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="message">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
 
-        {% block content %}
-        {% endblock %}
+    <!-- MAIN CONTENT -->
+    <div class="main-area">
 
-    </main>
+        <header class="topbar">
+            <div>
+                <span class="topbar-label">RENEWABLE ENERGY MANAGEMENT</span>
+                <h2>Plant Monitoring Portal</h2>
+            </div>
+
+            <div class="topbar-status">
+                <span class="status-dot"></span>
+                System Active
+            </div>
+        </header>
+
+
+        <main class="page-content">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+        <footer class="app-footer">
+            Renewable Plant Monitor <span>•</span> Clean Energy, Smarter Monitoring
+        </footer>
+
+    </div>
+
+</div>
 
 </body>
 </html>
